@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BoliKhata - Voice AI Munim</title>
+<style>
+body{font-family:sans-serif;background:#f4f7f6;text-align:center;padding:20px}
+.box{max-width:420px;margin:auto;background:#fff;padding:20px;border-radius:15px;box-shadow:0 4px 10px rgba(0,0,0,0.1)}
+button{background:#1a73e8;color:#fff;border:none;padding:15px;font-size:18px;border-radius:50px;width:100%;margin:15px 0}
+li{background:#e8f0fe;margin:8px 0;padding:10px;border-radius:8px;display:flex;justify-content:space-between;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>🎙️ BoliKhata (बोलकर हिसाब)</h2>
+<p>बोलें: "चीनी 50 रुपये" या "रमेश उधार 200"</p>
+<button id="btn" onclick="start()">🎤 बोलना शुरू करें</button>
+<p id="st">तैयार है...</p>
+<ul id="list"></ul>
+<h3>कुल हिसाब: ₹<span id="tot">0</span></h3>
+</div>
+<script>
+let tot=0;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const rec=new SR(); rec.lang='hi-IN';
+function start(){rec.start();document.getElementById('btn').innerText="सुन रहा हूँ...";}
+rec.onresult=e=>{
+  let t=e.results[0][0].transcript;
+  document.getElementById('st').innerText="आपने कहा: "+t;
+  let num=t.match(/\d+/g);
+  let p=num?parseInt(num[num.length-1]):0;
+  let name=t.replace(/\d+|रुपये|rupees|rs/gi,'').trim()||"सामान";
+  document.getElementById('list').innerHTML+=`<li><span>${name}</span><span>₹${p}</span></li>`;
+  tot+=p; document.getElementById('tot').innerText=tot;
+};
+rec.onend=()=>{document.getElementById('btn').innerText="🎤 फिर बोलें";};
+</script>
+</body>
+</html>
